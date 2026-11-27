@@ -76,7 +76,6 @@ export async function editarItemInventarioService(id, datos) {
 
 export async function registrarMovimientoInventarioService(id, datos, usuarioId) {
   const { tipo, cantidad, motivo, confirmarBajoStock = false } = datos;
-  const delta = (tipo === "salida" ? -cantidad : cantidad).toFixed(2);
 
   try {
     return await AppDataSource.transaction(async (manager) => {
@@ -99,6 +98,37 @@ export async function registrarMovimientoInventarioService(id, datos, usuarioId)
       const stockCentavos = aCentavos(articulo.stock);
       const minimoCentavos = aCentavos(articulo.stockMinimo);
       const cantidadCentavos = aCentavos(cantidad);
+      console.log("DEBUG MOVIMIENTO INVENTARIO:", {
+        id,
+        tipo,
+        cantidad,
+        stockActual: articulo.stock,
+        stockCentavos,
+        cantidadCentavos,
+      });
+      const MAX_STOCK_CENTAVOS = 999999999999; // 9,999,999,999.99
+
+      // Reglas específicas para las entradas.
+      if (tipo === "entrada") {
+        const stockResultanteCentavos =
+          stockCentavos + cantidadCentavos;
+
+        if (stockResultanteCentavos > MAX_STOCK_CENTAVOS) {
+          return [
+            null,
+            fallo(
+              409,
+              "El movimiento supera el límite permitido de existencias.",
+              {
+                codigo: "STOCK_MAXIMO_SUPERADO",
+                stockActual: articulo.stock,
+                cantidadSolicitada: cantidad,
+                stockMaximo: "9999999999.99",
+              }
+            ),
+          ];
+        }
+      }
 
       // Reglas específicas para las salidas.
       if (tipo === "salida") {
@@ -153,18 +183,23 @@ export async function registrarMovimientoInventarioService(id, datos, usuarioId)
         ? `-${cantidad}`
         : String(cantidad);
 
-      const actualizados = await manager.query(
-        `UPDATE "Inventario"
-         SET "stock" = "stock" + $1::numeric,
-             "actualizadoEn" = NOW()
-         WHERE "inventarioId" = $2
-           AND "stock" + $1::numeric
-               BETWEEN 0 AND 9999999999.99
-         RETURNING "stock"`,
-        [delta, id]
-      );
+      const [filasActualizadas, filasAfectadas] =
+        await manager.query(
+          `UPDATE "Inventario"
+          SET "stock" = "stock" + $1::numeric,
+              "actualizadoEn" = NOW()
+          WHERE "inventarioId" = $2
+            AND "stock" + $1::numeric
+                BETWEEN 0 AND 9999999999.99
+          RETURNING "stock"`,
+          [delta, id]
+        );
 
-      if (actualizados.length === 0) {
+      // Verificar que se actualizó exactamente un artículo.
+      if (
+        filasAfectadas !== 1 ||
+        filasActualizadas.length !== 1
+      ) {
         return [
           null,
           fallo(
@@ -191,7 +226,7 @@ export async function registrarMovimientoInventarioService(id, datos, usuarioId)
       return [
         {
           movimiento,
-          stockActual: actualizados[0].stock,
+          stockActual: filasActualizadas[0].stock,
         },
         null,
       ];

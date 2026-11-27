@@ -484,7 +484,7 @@ export default function Inventario() {
                     <tr key={item.inventarioId} className={modoSeleccion && seleccionados.includes(item.inventarioId) ? "inventario-fila-seleccionada" : ""}>
                       {modoSeleccion && (<td><input type="checkbox" checked={seleccionados.includes(item.inventarioId)} disabled={eliminando} onChange={() => 
                         alternarSeleccion(item.inventarioId)} aria-label={`Seleccionar ${item.nombre}`} /></td>)}
-                      <td><span className="inventario-nombre">{item.nombre}</span>
+                      <td className="inventario-celda-item"><span className="inventario-nombre">{item.nombre}</span>
                         {item.descripcion && <span className="inventario-descripcion">{item.descripcion}</span>}</td>
                       <td>{CATEGORIA_LABEL[item.categoria]}{item.categoria === "comida" ? ` · ${item.subcategoria === "perro" ? "Perros" : "Gatos"}` : ""}</td>
                       <td className="inventario-cantidad">{stock.toLocaleString("es-CL")} {item.unidad}</td>

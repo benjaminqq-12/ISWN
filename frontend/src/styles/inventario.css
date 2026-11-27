@@ -259,3 +259,31 @@
     }
   }
 }
+
+@layer components {
+
+  /* Limitar el ancho de la columna Artículo */
+  .inventario-tabla .inventario-celda-articulo {
+    width: 250px;
+    min-width: 180px;
+    max-width: 250px;
+    white-space: normal;
+    vertical-align: middle;
+  }
+
+  /* Ajustar nombres y descripciones largas */
+  .inventario-tabla .inventario-nombre,
+  .inventario-tabla .inventario-descripcion {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Separar visualmente la descripción del nombre */
+  .inventario-tabla .inventario-descripcion {
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+}
