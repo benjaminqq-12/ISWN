@@ -123,7 +123,7 @@ const SeguimientosModal = ({ solicitud, onClose }) => {
                     <strong>Seguimiento a {s.seguimientoAdopcion_plazoDias} días</strong>
                     {s.pendiente ? (
                       <span className={`sol-badge ${vencido ? 'sol-cancelada' : 'sol-pendiente'}`}>
-                        {vencido ? 'Vencido' : 'Pendiente'}
+                        {vencido ? 'Aprobable' : 'Pendiente'}
                       </span>
                     ) : (
                       <span className={`sol-badge ${CLASE_RESULTADO[s.seguimientoAdopcion_resultado] ?? ''}`}>

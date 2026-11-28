@@ -217,6 +217,8 @@ export default function RootLayout() {
 
           <nav className="nav-links">
             {navItems.filter((item) => {
+              if (item.label === "Adopciones") return Boolean(session);
+
               // Las opciones públicas siempre se muestran.
                if (!item.interno) return true;
 

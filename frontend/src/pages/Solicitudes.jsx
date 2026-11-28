@@ -60,8 +60,6 @@ const ATENCION = {
 const FILTROS = [
   { id: "todas", label: "Todas" },
   { id: "nueva", label: "Nuevas" },
-  { id: "vencido", label: "Seguimiento aprobable" },
-  { id: "porVencer", label: "Seguimiento aún no aprobable" },
   { id: "lista", label: "Listas para cerrar" },
   { id: "reunionInicial", label: "Reunión inicial", estado: "Reunión inicial" },
   { id: "visitaEntrevista", label: "Visita/entrevista", estado: "Visita/entrevista" },
