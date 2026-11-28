@@ -781,3 +781,60 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Encabezado y botón Editar del perfil */
+.mascota-perfil-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mascota-perfil-editar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.mascota-perfil-editar:hover {
+  background: #fff1e9;
+}
+
+/* Tamaño de la ventana de edición */
+.modal.modal-editar-mascota {
+  width: min(900px, calc(100vw - 2rem));
+  max-width: none;
+}
+
+/* Reutilizar el formulario sin una tarjeta adicional */
+.modal-editar-mascota .modal-contenido {
+  padding: 0;
+}
+
+.modal-editar-mascota .mascota-form {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.modal-editar-mascota .modal-cabecera {
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .mascota-perfil-cabecera {
+    flex-wrap: wrap;
+  }
+}

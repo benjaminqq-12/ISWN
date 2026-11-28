@@ -70,11 +70,6 @@ export async function getMascotasInternas() {
   try {
     const response = await axios.get("/mascotas/interno");
 
-    console.log(
-      "Mascotas internas obtenidas:",
-      response.data
-    );
-
     return response.data.data;
   } catch (error) {
     console.error("Error en getMascotasInternas:", {
