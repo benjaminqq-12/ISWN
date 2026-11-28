@@ -132,7 +132,7 @@ const SeguimientosModal = ({ solicitud, onClose }) => {
                     )}
                   </div>
 
-                  <p className="seg-meta">Fecha límite: {formatearFecha(s.seguimientoAdopcion_fechaLimite)}</p>
+                  <p className="seg-meta">Fecha mínima: {formatearFecha(s.seguimientoAdopcion_fechaLimite)}</p>
 
                   {!s.pendiente && (
                     <>

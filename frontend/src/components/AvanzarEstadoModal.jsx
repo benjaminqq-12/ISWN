@@ -4,6 +4,9 @@ import '../styles/mascotas.css';
 import '../styles/solicitudes.css';
 
 const MAX_DETALLE = 512;
+const MIN_PALABRAS = 20;
+
+const contarPalabras = (texto) => texto.trim().split(/\s+/).filter(Boolean).length;
 
 // Deben coincidir con el backend (src/config/estadosSolicitud.js)
 const ESTADO_CANCELADA = "Cancelada";
@@ -30,6 +33,10 @@ const AvanzarEstadoModal = ({ solicitud, onClose, onSuccess }) => {
     }
     if (!detalle.trim()) {
       setError("Debes adjuntar un detalle de cómo procedió este paso.");
+      return;
+    }
+    if (contarPalabras(detalle) < MIN_PALABRAS) {
+      setError(`El detalle debe tener al menos ${MIN_PALABRAS} palabras.`);
       return;
     }
 

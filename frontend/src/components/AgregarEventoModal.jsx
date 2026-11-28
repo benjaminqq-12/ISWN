@@ -6,6 +6,9 @@ import '../styles/historial.css';
 // Debe coincidir con TIPOS_EVENTO_MANUAL del backend (src/config/estadosMascota.js)
 const TIPOS_EVENTO = ["Observación", "Seguimiento post-adopción", "Atención médica", "Otro"];
 const MAX_DESCRIPCION = 512;
+const MIN_PALABRAS = 20;
+
+const contarPalabras = (texto) => texto.trim().split(/\s+/).filter(Boolean).length;
 
 const AgregarEventoModal = ({ mascotaId, onClose, onSuccess }) => {
   const [tipoEvento, setTipoEvento] = useState(TIPOS_EVENTO[0]);
@@ -17,6 +20,10 @@ const AgregarEventoModal = ({ mascotaId, onClose, onSuccess }) => {
     e.preventDefault();
     if (!descripcion.trim()) {
       setError("Debes escribir una descripción del evento.");
+      return;
+    }
+    if (contarPalabras(descripcion) < MIN_PALABRAS) {
+      setError(`La descripción debe tener al menos ${MIN_PALABRAS} palabras.`);
       return;
     }
 
