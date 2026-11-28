@@ -47,6 +47,16 @@ const MascotaSchema = new EntitySchema({
             length: 512,
             nullable: false
         },
+        mascota_comportamiento: {
+            type: "varchar",
+            length: 500,
+            nullable: true,
+        },
+        mascota_hogarIdeal: {
+        type: "varchar",
+        length: 500,
+        nullable: true,
+        },
         mascota_fotoURL: {
             type: "varchar",
             length: 512,

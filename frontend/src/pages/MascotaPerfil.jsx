@@ -4,6 +4,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getMascota, getMascotaInterna } from '../services/mascota.service';
 import SolicitudAdopcionForm from '../components/SolicitudAdopcionForm';
 import HistorialMascota from '../components/HistorialMascota';
+import { PawPrint, House } from 'lucide-react';
 import '../styles/mascotas.css';
 
 const DEFAULT_PLACEHOLDER = '/placeholder-mascota.svg';
@@ -180,6 +181,29 @@ const MascotaPerfil = () => {
           )}
         </div>
       </div>
+      <section className="mascota-perfil-publico" aria-labelledby="mascota-conocer-titulo">
+        <h2 id="mascota-conocer-titulo">
+          Conoce a {mascota.mascota_nombreCompleto}
+        </h2>
+        <div className="mascota-perfil-publico-grid">
+
+          <article>
+            <h3><PawPrint aria-hidden="true" />Comportamiento</h3>
+            <p>
+              {mascota.mascota_comportamiento?.trim() ||
+                "Aún no se ha registrado información sobre su comportamiento."}
+            </p>
+          </article>
+
+          <article>
+            <h3><House aria-hidden="true" />Hogar ideal</h3>
+            <p>
+              {mascota.mascota_hogarIdeal?.trim() ||
+                "Aún no se han registrado recomendaciones para su hogar."}
+            </p>
+          </article>
+        </div>
+      </section>
 
       {puedeVerInterno && (
         <HistorialMascota

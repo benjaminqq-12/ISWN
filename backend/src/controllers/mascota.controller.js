@@ -67,6 +67,8 @@ export async function getMascotaController(req, res) {
       mascota_sexo: mascota.mascota_sexo,
       mascota_estado: mascota.mascota_estado,
       mascota_fotoURL: mascota.mascota_fotoURL,
+      mascota_comportamiento: mascota.mascota_comportamiento,
+      mascota_hogarIdeal: mascota.mascota_hogarIdeal,
     };
 
     return handleSuccess(res, 200, "Mascota encontrada", mascotaPublica);

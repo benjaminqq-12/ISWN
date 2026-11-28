@@ -147,6 +147,8 @@ const NuestrasMascotas = () => {
       mascota_viaIngreso: formData.get("mascota_viaIngreso"),
       mascota_estado: formData.get("mascota_estado"),
       mascota_antecedentesPrevios: formData.get("mascota_antecedentesPrevios"),
+      mascota_comportamiento: formData.get("mascota_comportamiento"),
+      mascota_hogarIdeal: formData.get("mascota_hogarIdeal"),
       mascota_fotoURL: formData.get("mascota_fotoURL"),
     };
 
@@ -631,13 +633,52 @@ const NuestrasMascotas = () => {
               />
             </label>
 
+            
+            <label className="mascota-form-wide">
+              Comportamiento (visible al público)
+
+              <textarea
+                name="mascota_comportamiento"
+                maxLength={500}
+                rows={3}
+                placeholder="Ej.: Es cariñoso, tranquilo, juguetón o tímido. Indica cómo se relaciona con las personas y otros animales."
+                defaultValue={
+                  mascotaEnEdicion?.mascota_comportamiento ?? ""
+                }
+              />
+            </label>
+
+            <label className="mascota-form-wide">
+              Hogar ideal (visible al público)
+
+              <textarea
+                name="mascota_hogarIdeal"
+                maxLength={500}
+                rows={3}
+                placeholder="Ej.: Se recomienda un hogar tranquilo, con paseos diarios o compañía frecuente. Menciona necesidades conocidas de convivencia."
+                defaultValue={
+                  mascotaEnEdicion?.mascota_hogarIdeal ?? ""
+                }
+              />
+            </label>
+
+
+
             <label className="mascota-form-wide">
               Antecedentes previos
+
+              <small className="mascota-form-ayuda">
+                Indica si la mascota está comiendo con normalidad,
+                si presenta heridas, si tuvo alguna operación reciente
+                o si necesita tratamientos, controles o intervenciones.
+                Esta información es solo para el personal interno.
+              </small>
+
               <textarea
                 name="mascota_antecedentesPrevios"
-                maxLength="512"
-                rows="4"
-                placeholder="Describe antecedentes relevantes de la mascota..."
+                maxLength={512}
+                rows={4}
+                placeholder="Ej.: Se alimenta normalmente. Presenta una herida en la pata posterior y requiere curaciones. Fue operada recientemente y necesita control veterinario."
                 defaultValue={
                   mascotaEnEdicion?.mascota_antecedentesPrevios ?? ""
                 }

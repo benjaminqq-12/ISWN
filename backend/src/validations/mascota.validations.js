@@ -107,6 +107,30 @@ export const mascotaBodyValidation = Joi.object({
       "any.required": "Los antecedentes previos son obligatorios.",
     }),
 
+  mascota_comportamiento: Joi.string()
+    .trim()
+    .max(500)
+    .allow("", null)
+    .optional()
+    .messages({
+      "string.base":
+        "El comportamiento debe ser un texto.",
+      "string.max":
+        "El comportamiento no puede superar los 500 caracteres.",
+    }),
+
+  mascota_hogarIdeal: Joi.string()
+    .trim()
+    .max(500)
+    .allow("", null)
+    .optional()
+    .messages({
+      "string.base":
+        "La descripción del hogar ideal debe ser un texto.",
+      "string.max":
+        "El hogar ideal no puede superar los 500 caracteres.",
+    }),
+
   mascota_fotoURL: Joi.string()
     .trim()
     .max(512)
