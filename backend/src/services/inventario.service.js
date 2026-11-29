@@ -98,14 +98,6 @@ export async function registrarMovimientoInventarioService(id, datos, usuarioId)
       const stockCentavos = aCentavos(articulo.stock);
       const minimoCentavos = aCentavos(articulo.stockMinimo);
       const cantidadCentavos = aCentavos(cantidad);
-      console.log("DEBUG MOVIMIENTO INVENTARIO:", {
-        id,
-        tipo,
-        cantidad,
-        stockActual: articulo.stock,
-        stockCentavos,
-        cantidadCentavos,
-      });
       const MAX_STOCK_CENTAVOS = 999999999999; // 9,999,999,999.99
 
       // Reglas específicas para las entradas.
