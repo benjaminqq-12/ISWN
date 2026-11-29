@@ -39,7 +39,7 @@ const DonacionResultado = () => {
 
         const lineas = [
             '====================================================',
-            '      COMPROBANTE DE APORTE - HOGAR DE MASCOTAS     ',
+            '      COMPROBANTE DE APORTE - HUELLAS SIN HOGAR    ',
             '====================================================',
             `N° de Donación : #${datos.donacionId}`,
             `Fecha (Chile)  : ${fechaFormateada}`,
@@ -123,7 +123,7 @@ const DonacionResultado = () => {
                                         Acércate a nuestro refugio para hacer entrega de los insumos registrados indicando tu código de donación:
                                     </p>
                                     <p><strong>Código de entrega:</strong> <code>Donación #{datos.donacionId}</code></p>
-                                    <p><strong>Dirección de recepción:</strong> Sede Hogar de Mascotas, Región del Biobío</p>
+                                    <p><strong>Dirección de recepción:</strong> Sede Huellas sin Hogar, Región del Biobío</p>
                                     <p><strong>Horario de recepción:</strong> Lunes a Sábado de 10:00 a 18:00 hrs.</p>
                                     {datos.venceEn && (
                                         <p>
@@ -146,8 +146,8 @@ const DonacionResultado = () => {
                                     <p><strong>Banco:</strong> Banco Estado</p>
                                     <p><strong>Tipo de cuenta:</strong> Cuenta Corriente / Cuenta RUT</p>
                                     <p><strong>N° de cuenta:</strong> 4150-009823-1</p>
-                                    <p><strong>RUT:</strong> 65.142.890-K (Fundación Hogar de Mascotas)</p>
-                                    <p><strong>Correo de notificación:</strong> donaciones@hogardemascotas.cl</p>
+                                    <p><strong>RUT:</strong> 65.142.890-K (Fundación Huellas sin Hogar)</p>
+                                    <p><strong>Correo de notificación:</strong> huellassinhogarubb@gmail.com</p>
                                     <p>
                                         <strong>Asunto / Comentario obligatorio:</strong> <code>Donación #{datos.donacionId}</code>
                                     </p>

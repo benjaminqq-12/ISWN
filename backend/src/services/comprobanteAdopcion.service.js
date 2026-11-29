@@ -5,7 +5,17 @@ import SolicitudAdopcionSchema from "../entity/solicitudAdopcion.entity.js";
 import HistorialMascotaSchema from "../entity/historialMascota.entity.js";
 import { ESTADOS_SOLICITUD, ROLES_AUTORIZADORES } from "../config/estadosSolicitud.js";
 
-const NOMBRE_REFUGIO = "Hogar de Mascotas";
+const NOMBRE_REFUGIO = "Huellas sin Hogar";
+const COLORES = {
+  terracota: "#C65A34",
+  texto: "#352E2A",
+  textoSecundario: "#5E524B",
+  valor: "#1F2937",
+  fila: "#FAF7F2",
+  borde: "#E5DDD5",
+  estadoFondo: "#E6F2EC",
+  estadoTexto: "#486C5D",
+};
 
 // las fuentes estándar del PDF no incluyen la flecha de los cambios de estado
 const limpiar = (texto) => String(texto ?? "").replaceAll("→", "a");

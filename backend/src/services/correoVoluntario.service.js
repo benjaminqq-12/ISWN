@@ -37,7 +37,7 @@ export async function enviarCorreoDecisionVoluntario(voluntario, estado) {
 
 ¡Felicitaciones!
 
-Tu solicitud para formar parte de Hogar de Mascotas
+Tu solicitud para formar parte de Huellas sin Hogar
 ha sido APROBADA.
 
 Próximamente recibirás las instrucciones para
@@ -46,10 +46,10 @@ crear tu cuenta de voluntario.
 Muchas gracias por querer formar parte de nuestro equipo.
 
 Atentamente,
-Hogar de Mascotas`
+Huellas sin Hogar`
     : `Hola ${voluntario.nombreCompleto}:
 
-Gracias por tu interés en formar parte de Hogar de Mascotas.
+Gracias por tu interés en formar parte de Huellas sin Hogar.
 
 Lamentamos informarte que tu solicitud de voluntariado
 no ha sido seleccionada en esta oportunidad.
@@ -57,11 +57,11 @@ no ha sido seleccionada en esta oportunidad.
 Agradecemos tu disposición y el tiempo dedicado.
 
 Atentamente,
-Hogar de Mascotas`;
+Huellas sin Hogar`;
 
   const informacion = await transportador.sendMail({
     from: {
-      name: "Hogar de Mascotas",
+      name: "Huellas sin Hogar",
       address: process.env.SMTP_USER,
     },
     to: voluntario.email,

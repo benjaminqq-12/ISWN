@@ -129,7 +129,7 @@ export const descargarComprobante = (datos) => {
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
-    doc.text('HOGAR DE MASCOTAS', 18, 16);
+    doc.text('HUELLAS SIN HOGAR', 18, 16);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.text('Comprobante oficial de aporte y donación', 18, 24);
