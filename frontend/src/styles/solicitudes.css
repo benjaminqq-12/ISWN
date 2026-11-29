@@ -181,6 +181,7 @@
 }
 
 .sol-filtros {
+  padding-inline: 1rem;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -205,15 +206,17 @@
 }
 
 .sol-alerta {
-  display: block;
+  display: table;
   margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
 }
 
 .sol-alerta-nueva,
-.sol-alerta-porvencer { color: #8a6100; }
-.sol-alerta-vencido { color: #b3261e; }
+.sol-alerta-porvencer { background: #fff4d6; color: #8a6100; }
+.sol-alerta-vencido { background: #fff0dc; color: #a65c00; }
 .sol-alerta-lista { color: #1a7f4b; }
 
 .sol-link {
@@ -291,6 +294,7 @@
 }
 
 .sol-estadisticas {
+  padding-inline: 1rem;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 16px;

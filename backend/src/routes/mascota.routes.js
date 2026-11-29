@@ -10,6 +10,8 @@ import {
   getMascotaInternaController,
   actualizarMascotaController,
   eliminarMascotaController,
+  revisarMascotasLoteController,
+  eliminarMascotasLoteController,
 } from "../controllers/mascota.controller.js";
 
 import { authenticateJwt } from "../middlewares/authentication.middleware.js";
@@ -26,27 +28,23 @@ const soloPersonal = [
 // Consultar mascotas públicas.
 router.get("/", getMascotasController);
 
-// Consultar todas las mascotas para personal interno.
-console.log("Ruta /mascotas/internas registrada");
+// Consultar todas las mascotas (personal interno).
+router.get("/interno", soloPersonal, getMascotasInternasController);
 
-router.get(
-  "/internas",
-  soloPersonal,
-  getMascotasInternasController
-);
-
-// Consultar información interna de una mascota específica.
-router.get(
-  "/:id/interno",
-  soloPersonal,
-  getMascotaInternaController
-);
+// Consultar información interna de una mascota.
+router.get("/:id/interno", soloPersonal, getMascotaInternaController);
 
 // Consultar perfil público de una mascota.
 router.get("/:id", getMascotaController);
 
 // Registrar una mascota.
 router.post("/", soloPersonal, crearMascotaController);
+
+//revisar las relaciones del lote de mascotas antes de eliminar
+router.post("/lote/revision", soloPersonal, revisarMascotasLoteController);
+
+//ejecutar la eliminacion multiple
+router.delete("/lote", soloPersonal, eliminarMascotasLoteController);
 
 // Actualizar una mascota.
 router.put("/:id", soloPersonal, actualizarMascotaController);
