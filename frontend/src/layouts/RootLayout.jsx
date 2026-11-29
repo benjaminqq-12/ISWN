@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { iniciarSesion, registrarUsuario } from "../services/usuario.service";
 import LoginModal from "../components/LoginModal";
-import RegistroModal from "../components/RegistroModal";
+import RegistroModal from "../components/registroModal";
 
 import cookies from "js-cookie";
 import "../styles/navbar.css";
