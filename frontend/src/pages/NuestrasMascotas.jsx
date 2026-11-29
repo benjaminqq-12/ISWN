@@ -31,6 +31,8 @@ const NuestrasMascotas = () => {
   const [modoSeleccion, setModoSeleccion] = useState(false);
   const [seleccionadas, setSeleccionadas] = useState([]);
   const [eliminandoVarias, setEliminandoVarias] = useState(false);
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroEspecie, setFiltroEspecie] = useState("Todas"); 
 
   const formRef = useRef(null);
   const puedeGestionar = session?.user?.activo === true &&
@@ -42,6 +44,25 @@ const NuestrasMascotas = () => {
     : mascotas.filter(
         (mascota) => mascota.mascota_estado === "En Refugio"
       );
+
+  const normalizarTexto = (texto) =>
+  String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+  const mascotasFiltradas = mascotasVisibles.filter((mascota) => {
+    const coincideNombre = normalizarTexto(
+      mascota.mascota_nombreCompleto
+    ).includes(normalizarTexto(busqueda));
+
+    const coincideEspecie =
+      filtroEspecie === "Todas" ||
+      mascota.mascota_especie === filtroEspecie;
+
+    return coincideNombre && coincideEspecie;
+  });
 
   function cambiarModoSeleccion() {
     if (!puedeGestionar || eliminandoVarias) return;
@@ -78,9 +99,7 @@ const NuestrasMascotas = () => {
     if (!puedeGestionar || eliminandoVarias) return;
 
     setSeleccionadas(
-      marcar
-        ? mascotasVisibles.map((mascota) => mascota.mascota_id)
-        : []
+      marcar ? mascotasFiltradas.map((mascota) => mascota.mascota_id) : []
     );
   }
 
@@ -410,15 +429,17 @@ const NuestrasMascotas = () => {
             <input
               type="checkbox"
               checked={
-                mascotasVisibles.length > 0 &&
-                seleccionadas.length === mascotasVisibles.length
+                mascotasFiltradas.length > 0 &&
+                mascotasFiltradas.every((mascota) =>
+                  seleccionadas.includes(mascota.mascota_id)
+                )
               }
               onChange={(event) =>
                 seleccionarTodas(event.target.checked)
               }
               disabled={
                 eliminandoVarias ||
-                mascotasVisibles.length === 0
+                mascotasFiltradas.length === 0
               }
             />
 
@@ -464,8 +485,37 @@ const NuestrasMascotas = () => {
         />
       )}
 
+      <div className="mascotas-filtros">
+
+        <input
+          type="search"
+          aria-label="Buscar mascota por nombre"
+          placeholder="Buscar mascota por nombre..."
+          value={busqueda}
+          maxLength={100}
+          onChange={(event) => {
+            setBusqueda(event.target.value);
+            setSeleccionadas([]);
+          }}
+        />
+
+        <select
+          aria-label="Filtrar mascotas por especie"
+          value={filtroEspecie}
+          onChange={(event) => {
+            setFiltroEspecie(event.target.value);
+            setSeleccionadas([]);
+          }}
+        >
+          <option value="Todas">Todas las mascotas</option>
+          <option value="Perro">Perros</option>
+          <option value="Gato">Gatos</option>
+        </select>
+
+      </div>
+
       <div className="mascotas-grid">
-        {mascotasVisibles.map((mascota) => (
+        {mascotasFiltradas.map((mascota) => (
           <MascotaCard
             key={mascota.mascota_id}
             mascota={mascota}
@@ -479,6 +529,11 @@ const NuestrasMascotas = () => {
           />
         ))}
       </div>
+      {mascotasVisibles.length > 0 && mascotasFiltradas.length === 0 && (
+          <p className="mascotas-sin-resultados" role="status">
+            No se encontraron mascotas que coincidan con tu búsqueda.
+          </p>
+      )}
       {actionError && <p className="form-message form-error mascotas-mensaje-accion" role="alert">{actionError}</p>}
       {actionMessage && <p className="form-message form-success mascotas-mensaje-accion" role="status">{actionMessage}</p>}
       {mascotasVisibles.length === 0 && (
