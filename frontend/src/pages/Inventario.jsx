@@ -465,7 +465,7 @@ export default function Inventario() {
 
           </div>
         )}
-        {mensaje && <p className="inventario-aviso" role="status">{mensaje}</p>}
+        {mensaje && <p className="inventario-aviso inventario-notificacion" role="status">{mensaje}</p>}
         {errorEliminacion && <p className="inventario-error inventario-mensaje-eliminacion" role="alert">{errorEliminacion}</p>}
         {cargando ? <p className="inventario-vacio" role="status">Cargando inventario...</p>
           : error ? <div className="inventario-vacio" role="alert"><p>{error}</p><button className="boton boton-secundario" onClick={recargar}>Reintentar</button></div>

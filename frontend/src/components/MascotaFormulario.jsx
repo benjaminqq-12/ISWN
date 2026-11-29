@@ -1,3 +1,4 @@
+import { useState } from "react";
 
 export function obtenerDatosFormularioMascota(form, original = null) {
   const datos = new FormData(form);
@@ -6,6 +7,7 @@ export function obtenerDatosFormularioMascota(form, original = null) {
     mascota_nombreCompleto: datos.get("mascota_nombreCompleto"),
     mascota_especie: datos.get("mascota_especie"),
     mascota_edad: Number(datos.get("mascota_edad")),
+    mascota_edadUnidad: datos.get("mascota_edadUnidad"),
     mascota_peso: Number(datos.get("mascota_peso")),
     mascota_sexo: datos.get("mascota_sexo"),
     mascota_viaIngreso: datos.get("mascota_viaIngreso"),
@@ -32,6 +34,17 @@ export default function MascotaFormulario({
   successMessage = "",
   mostrarEncabezado = true,
 }) {
+
+  const [unidadEdad, setUnidadEdad] = useState(
+    mascotaEnEdicion?.mascota_edadUnidad ?? "anios"
+  );
+  const limitesEdad = {
+    dias: { min: 0, max: 365 },
+    semanas: { min: 1, max: 52 },
+    meses: { min: 1, max: 11 },
+    anios: { min: 0, max: 120 },
+  };
+  const limiteSeleccionado = limitesEdad[unidadEdad] ?? limitesEdad.anios;
   return (
     <form   
       key={mascotaEnEdicion?.mascota_id ?? "nueva-mascota"}
@@ -91,21 +104,42 @@ export default function MascotaFormulario({
             <option value="Gato">Gato</option>
             </select>
         </label>
+        <div className="mascota-form-edad">
+          <label htmlFor="mascota-edad-valor">
+            Edad de la mascota 
+          </label>
 
-        <label>
-            Edad (años)
+          <div className="mascota-edad-controles">
             <input
-            name="mascota_edad"
-            type="number"
-            min="0"
-            step="1"
-            placeholder="Ej: 3"
-            defaultValue={
-                mascotaEnEdicion?.mascota_edad ?? ""
-            }
-            required
+              id="mascota-edad-valor"
+              name="mascota_edad"
+              type="number"
+              step="1"
+              min={limiteSeleccionado.min}
+              max={limiteSeleccionado.max}
+              placeholder="Ej: 3"
+              defaultValue={
+                  mascotaEnEdicion?.mascota_edad ?? ""
+              }
+              required
             />
-        </label>
+
+            <select
+              name="mascota_edadUnidad"
+              aria-label="Unidad de edad"
+              value={unidadEdad}
+              onChange={(event) =>
+                  setUnidadEdad(event.target.value)
+              }
+              required
+            >
+              <option value="dias">Días</option>
+              <option value="semanas">Semanas</option>
+              <option value="meses">Meses</option>
+              <option value="anios">Años</option>
+            </select>
+          </div>
+        </div>
 
         <label>
             Peso (kg)

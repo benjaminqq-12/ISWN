@@ -8,7 +8,7 @@ import { PawPrint, House, Pencil } from 'lucide-react';
 import '../styles/mascotas.css';
 import Modal from '../components/eventos/Modal.jsx';
 import MascotaFormulario, { obtenerDatosFormularioMascota } from '../components/MascotaFormulario.jsx';
-import { actualizarMascota } from '../services/mascota.service.js';
+import { actualizarMascota, formatearEdadMascota } from '../services/mascota.service.js';
 
 const DEFAULT_PLACEHOLDER = '/placeholder-mascota.svg';
 
@@ -211,10 +211,7 @@ const MascotaPerfil = () => {
 
             <div>
               <dt>Edad</dt>
-              <dd>
-                {mascota.mascota_edad}{' '}
-                {mascota.mascota_edad === 1 ? 'año' : 'años'}
-              </dd>
+              <dd>{formatearEdadMascota(mascota)}</dd>
             </div>
 
             <div>

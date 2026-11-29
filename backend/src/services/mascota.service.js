@@ -132,6 +132,7 @@ export async function getMascotasService(soloPublicas = false) {
       mascota_nombreCompleto: mascota.mascota_nombreCompleto,
       mascota_especie: mascota.mascota_especie,
       mascota_edad: mascota.mascota_edad,
+      mascota_edadUnidad: mascota.mascota_edadUnidad ?? "años",
       mascota_peso: mascota.mascota_peso,
       mascota_sexo: mascota.mascota_sexo,
       mascota_estado: mascota.mascota_estado,

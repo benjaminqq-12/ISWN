@@ -202,3 +202,31 @@ export async function eliminarMascotasLote(datos, token) {
   );
 }
 
+export function formatearEdadMascota(mascota) {
+  const edad = Number(mascota?.mascota_edad);
+  const unidad = mascota?.mascota_edadUnidad ?? "anios";
+
+  if (!Number.isInteger(edad) || edad < 0) {
+    return "Edad no disponible";
+  }
+
+  // Compatibilidad con mascotas antiguas.
+  if (unidad === "anios" && edad === 0) {
+    return "Menos de 1 año";
+  }
+
+  const unidades = {
+    dias: ["día", "días"],
+    semanas: ["semana", "semanas"],
+    meses: ["mes", "meses"],
+    anios: ["año", "años"],
+  };
+
+  const nombres = unidades[unidad];
+
+  if (!nombres) {
+    return "Edad no disponible";
+  }
+
+  return `${edad} ${edad === 1 ? nombres[0] : nombres[1]}`;
+}
