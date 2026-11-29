@@ -2,12 +2,31 @@
 import axios from "./root.service.js";
 
 // Extraer los datos de la respuesta del servidor.
-function obtenerDatos(response, mensajeError) {
-  if (response.data?.status !== "Success") {
-    throw new Error(response.data?.message || mensajeError);
-  }
+async function obtenerDatos(peticion, mensajeError) {
+  try {
+    const respuesta = await peticion;
+    return respuesta.data?.data;
 
-  return response.data.data;
+  } catch (error) {
+    // Mostrar el error original de Axios.
+    console.error("Error real en servicio de mascotas:", {
+      metodo: error.config?.method,
+      url: error.config?.url,
+      codigoHTTP: error.response?.status,
+      mensajeBackend: error.response?.data?.message,
+      detallesBackend: error.response?.data?.details,
+      respuestaCompleta: error.response?.data,
+      errorOriginal: error,
+    });
+
+    // Conservar el error original dentro de cause.
+    throw new Error(
+      error.response?.data?.message ||
+      error.message ||
+      mensajeError,
+      { cause: error }
+    );
+  }
 }
 
 // Obtener todas las mascotas.
@@ -46,30 +65,23 @@ export async function getMascota(id) {
   }
 }
 
-
-// Obtener todas las mascotas para el personal autorizado.
-export async function getMascotasInternas(token) {
+// Obtener todas las mascotas con info para internos
+export async function getMascotasInternas() {
   try {
-    const response = await axios.get(
-      "/mascotas/internas",
-      token
-        ? { headers: { Authorization: `Bearer ${token}` } }
-        : {}
-    );
+    const response = await axios.get("/mascotas/interno");
 
-    return obtenerDatos(
-      response,
-      "Error al obtener las mascotas internas"
-    );
+    return response.data.data;
   } catch (error) {
-    throw new Error(
-      error.response?.data?.message ||
-      error.message ||
-      "No se pudieron obtener las mascotas internas."
-    );
+    console.error("Error en getMascotasInternas:", {
+      status: error.response?.status,
+      mensaje: error.response?.data?.message,
+      datos: error.response?.data,
+      url: error.config?.url,
+    });
+
+    throw error;
   }
 }
-
 
 // Obtener los datos internos de una mascota.
 export async function getMascotaInterna(id, token) {
@@ -92,50 +104,6 @@ export async function getMascotaInterna(id, token) {
       "No se pudieron obtener los datos internos."
     );
   }
-}
-
-// Iniciar sesión.
-export async function iniciarSesion(usuarioEmail, usuarioPassword) {
-  try {
-    const response = await axios.post("/auth/login", {
-      usuarioEmail,
-      usuarioPassword
-    });
-
-    const sesion = response.data?.data;
-
-    if (!sesion?.token || !sesion?.user) {
-      throw new Error(
-        response.data?.message ||
-        "El servidor devolvió una sesión inválida."
-      );
-    }
-
-    return sesion;
-  } catch (error) {
-    throw new Error(
-      error.response?.data?.message ||
-      error.message ||
-      "Error de conexión con el servidor."
-    );
-  }
-}
-
-/**
- * Obtiene los datos actuales del usuario autenticado.
- * Verifica la vigencia del JWT mediante el backend.
- *
- * @param {string} token - Token JWT del usuario.
- * @returns {Promise<Object>} Usuario autenticado.
- */
-export async function obtenerUsuarioActual(token) {
-  const response = await axios.get("/auth/me", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return response.data.data;
 }
 
 export async function crearMascota(mascota, token) {
@@ -206,4 +174,59 @@ export async function eliminarMascota(id, token) {
       "No se pudo eliminar la mascota."
     );
   }
+}
+
+export async function revisarMascotasLote(ids, token) {
+  return obtenerDatos(
+    axios.post("/mascotas/lote/revision",
+      { ids },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    ),
+    "No se pudieron revisar las mascotas seleccionadas."
+  );
+}
+
+export async function eliminarMascotasLote(datos, token) {
+  return obtenerDatos(
+    axios.delete("/mascotas/lote", {
+      data: datos,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }),
+    "No se pudieron eliminar las mascotas seleccionadas"
+  );
+}
+
+export function formatearEdadMascota(mascota) {
+  const edad = Number(mascota?.mascota_edad);
+  const unidad = mascota?.mascota_edadUnidad ?? "anios";
+
+  if (!Number.isInteger(edad) || edad < 0) {
+    return "Edad no disponible";
+  }
+
+  // Compatibilidad con mascotas antiguas.
+  if (unidad === "anios" && edad === 0) {
+    return "Menos de 1 año";
+  }
+
+  const unidades = {
+    dias: ["día", "días"],
+    semanas: ["semana", "semanas"],
+    meses: ["mes", "meses"],
+    anios: ["año", "años"],
+  };
+
+  const nombres = unidades[unidad];
+
+  if (!nombres) {
+    return "Edad no disponible";
+  }
+
+  return `${edad} ${edad === 1 ? nombres[0] : nombres[1]}`;
 }

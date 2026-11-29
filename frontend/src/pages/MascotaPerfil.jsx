@@ -4,50 +4,58 @@ import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { getMascota, getMascotaInterna } from '../services/mascota.service';
 import SolicitudAdopcionForm from '../components/SolicitudAdopcionForm';
 import HistorialMascota from '../components/HistorialMascota';
+import { PawPrint, House, Pencil } from 'lucide-react';
 import '../styles/mascotas.css';
+import Modal from '../components/eventos/Modal.jsx';
+import MascotaFormulario, { obtenerDatosFormularioMascota } from '../components/MascotaFormulario.jsx';
+import { actualizarMascota, formatearEdadMascota } from '../services/mascota.service.js';
 
 const DEFAULT_PLACEHOLDER = '/placeholder-mascota.svg';
 
 const MascotaPerfil = () => {
   const { id } = useParams();
   const { session } = useOutletContext();
-
-  // Veterinario y Admin pueden consultar información interna.
-  const puedeVerInterno = ['Voluntario','Veterinario', 'Admin'].includes(session?.user?.rol);
+  const puedeVerInterno =
+    session?.user?.activo === true &&
+    ["Admin", "Voluntario", "Veterinario"].includes(
+      session?.user?.rol
+    );
 
   const puedeAdoptar = session?.user?.rol === 'Usuario';
   const [mascota, setMascota] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [errorInterno, setErrorInterno] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [solicitudEnviada, setSolicitudEnviada] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [guardandoEdicion, setGuardandoEdicion] = useState(false);
+  const [errorEdicion, setErrorEdicion] = useState("");
+  const [mensajeEdicion, setMensajeEdicion] = useState("");
 
   useEffect(() => {
     let vigente = true;
 
     async function cargarMascota() {
       setLoading(true);
-      setError('');
-      setErrorInterno('');
+      setError("");
+      setMascota(null);
 
       try {
-        // Veterinario y Admin consultan primero el perfil interno.
-        // Así pueden ver mascotas en cuarentena u observación.
-        if (puedeVerInterno && session?.token) {
-          const datosInternos = await getMascotaInterna(id, session.token);
+        const datos = puedeVerInterno
+          ? await getMascotaInterna(id, session.token)
+          : await getMascota(id);
 
-          if (vigente) setMascota(datosInternos);
-        } else {
-          // Los demás usuarios solamente consultan el perfil público.
-          const datosPublicos = await getMascota(id);
-
-          if (vigente) setMascota(datosPublicos);
+        if (vigente) {
+          setMascota(datos);
         }
       } catch (errorCarga) {
-        if (vigente) setError(errorCarga.message);
+        if (vigente) {
+          setError(errorCarga.message);
+        }
       } finally {
-        if (vigente) setLoading(false);
+        if (vigente) {
+          setLoading(false);
+        }
       }
     }
 
@@ -57,6 +65,50 @@ const MascotaPerfil = () => {
       vigente = false;
     };
   }, [id, puedeVerInterno, session?.token]);
+
+  async function guardarCambiosPerfil(event) {
+    event.preventDefault();
+
+    if (!puedeVerInterno || guardandoEdicion || !mascota) return;
+
+    setGuardandoEdicion(true);
+    setErrorEdicion("");
+    setMensajeEdicion("");
+
+    try {
+      const datos = obtenerDatosFormularioMascota(
+        event.currentTarget,
+        mascota
+      );
+
+      const mascotaActualizada = await actualizarMascota(
+        mascota.mascota_id,
+        datos,
+        session.token
+      );
+
+      if (!mascotaActualizada?.mascota_id) {
+        throw new Error(
+          "No se recibió correctamente la mascota actualizada."
+        );
+      }
+
+      setMascota(mascotaActualizada);
+      setEditando(false);
+
+      setMensajeEdicion(
+        "Los datos de la mascota se actualizaron correctamente."
+      );
+    } catch (error) {
+      setErrorEdicion(
+        error.cause?.response?.data?.message ||
+        error.message ||
+        "No se pudieron guardar los cambios."
+      );
+    } finally {
+      setGuardandoEdicion(false);
+    }
+  }
 
   if (loading) {
     return <p className="container mascota-feedback">Cargando perfil...</p>;
@@ -74,6 +126,14 @@ const MascotaPerfil = () => {
   }
 
   if (!mascota) return null;
+  
+  if (!puedeVerInterno && mascota.mascota_estado !== "En Refugio") {
+    return (
+      <p className="container mascota-feedback" role="alert">
+        Esta mascota no está disponible para consulta pública.
+      </p>
+    );
+  }
 
   const estadoClass = `estado-${mascota.mascota_estado
     .normalize('NFD')
@@ -86,6 +146,11 @@ const MascotaPerfil = () => {
       <Link className="mascota-perfil-back" to="/mascotas">
         <span aria-hidden="true">←</span> Volver a las mascotas
       </Link>
+      {mensajeEdicion && (
+        <p className="form-message form-success" role="status">
+          {mensajeEdicion}
+        </p>
+      )}
 
       <div className="mascota-perfil-main">
         <div className="mascota-perfil-image">
@@ -104,10 +169,23 @@ const MascotaPerfil = () => {
         </div>
 
         <div className="mascota-perfil-info">
-          <p className="mascota-perfil-eyebrow">Perfil de mascota</p>
-
-          <h1>{mascota.mascota_nombreCompleto}</h1>
-
+          <div className="mascota-perfil-cabecera">
+            <div>
+              <p className="mascota-perfil-eyebrow">Perfil de mascota</p>
+              <h1>{mascota.mascota_nombreCompleto}</h1>
+            </div>
+            {puedeVerInterno && (
+              <button type="button" className="mascota-perfil-editar" onClick={() => {
+                setErrorEdicion("");
+                setMensajeEdicion("");
+                setEditando(true);
+                }}
+              >
+                <Pencil size={17} aria-hidden="true" /> Editar
+              </button>
+            )}
+        </div>
+          
           <span className={`mascota-card-estado ${estadoClass}`}>
             {mascota.mascota_estado}
           </span>
@@ -133,10 +211,7 @@ const MascotaPerfil = () => {
 
             <div>
               <dt>Edad</dt>
-              <dd>
-                {mascota.mascota_edad}{' '}
-                {mascota.mascota_edad === 1 ? 'año' : 'años'}
-              </dd>
+              <dd>{formatearEdadMascota(mascota)}</dd>
             </div>
 
             <div>
@@ -170,14 +245,31 @@ const MascotaPerfil = () => {
               </dl>
             </div>
           )}
-
-          {errorInterno && (
-            <p className="form-message form-error" role="alert">
-              {errorInterno}
-            </p>
-          )}
         </div>
       </div>
+      <section className="mascota-perfil-publico" aria-labelledby="mascota-conocer-titulo">
+        <h2 id="mascota-conocer-titulo">
+          Conoce a {mascota.mascota_nombreCompleto}
+        </h2>
+        <div className="mascota-perfil-publico-grid">
+
+          <article>
+            <h3><PawPrint aria-hidden="true" />Comportamiento</h3>
+            <p>
+              {mascota.mascota_comportamiento?.trim() ||
+                "Aún no se ha registrado información sobre su comportamiento."}
+            </p>
+          </article>
+
+          <article>
+            <h3><House aria-hidden="true" />Hogar ideal</h3>
+            <p>
+              {mascota.mascota_hogarIdeal?.trim() ||
+                "Aún no se han registrado recomendaciones para su hogar."}
+            </p>
+          </article>
+        </div>
+      </section>
 
       {puedeVerInterno && (
         <HistorialMascota
@@ -201,6 +293,24 @@ const MascotaPerfil = () => {
             setSolicitudEnviada(true);
           }}
         />
+      )}
+
+      {puedeVerInterno && editando && (
+        <Modal
+          titulo={`Editar a ${mascota.mascota_nombreCompleto}`}
+          onClose={() => setEditando(false)}
+          bloqueado={guardandoEdicion}
+          ancho="modal-editar-mascota"
+        >
+          <MascotaFormulario
+            key={mascota.mascota_id}
+            mascotaEnEdicion={mascota}
+            onSubmit={guardarCambiosPerfil}
+            saving={guardandoEdicion}
+            formError={errorEdicion}
+            mostrarEncabezado={false}
+          />
+        </Modal>
       )}
     </section>
   );

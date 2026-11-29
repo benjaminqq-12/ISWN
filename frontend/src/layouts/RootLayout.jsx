@@ -18,7 +18,7 @@ const opcionesCookies = {
 const NAV = [
   { label: "Inicio", to: "/" },
   { label: "Mascotas", to: "/mascotas" },
-  { label: "Adopciones" },
+  { label: "Adopciones", to: "/solicitudes" },
   { label: "Atención Médica", to: "/atencion-medica" },
   {
     label: "Voluntarios",
@@ -219,7 +219,20 @@ export default function RootLayout() {
           </div>
 
           <nav className="nav-links">
-            {NAV.map((item) => {
+            {navItems.filter((item) => {
+              if (item.label === "Adopciones") return Boolean(session);
+
+              // Las opciones públicas siempre se muestran.
+               if (!item.interno) return true;
+
+              // Las opciones internas requieren sesión y rol autorizado.
+                const usuario = session?.user;
+
+              return (
+                usuario?.activo === true &&
+                ["Admin", "Voluntario", "Veterinario"].includes(usuario?.rol)
+              );
+            }).map((item) => {
                  // Atención médica: visible solo para Veterinarios y Administradores
                if (
                item.to === "/atencion-medica" &&
@@ -227,7 +240,6 @@ export default function RootLayout() {
                                ) {
                        return null;
                                }
-            {navItems.map((item) => {
               if (item.to) {
               
                                             

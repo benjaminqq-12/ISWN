@@ -23,6 +23,12 @@ const MascotaSchema = new EntitySchema({
         mascota_edad: {
             type: "int",
         },
+        mascota_edadUnidad: {
+            type: "varchar",
+            length: 10,
+            nullable: false,
+            default: "años"
+        },
         mascota_peso: {
             type: "float",
             nullable: false
@@ -46,6 +52,16 @@ const MascotaSchema = new EntitySchema({
             type: "varchar",
             length: 512,
             nullable: false
+        },
+        mascota_comportamiento: {
+            type: "varchar",
+            length: 500,
+            nullable: true,
+        },
+        mascota_hogarIdeal: {
+        type: "varchar",
+        length: 500,
+        nullable: true,
         },
         mascota_fotoURL: {
             type: "varchar",

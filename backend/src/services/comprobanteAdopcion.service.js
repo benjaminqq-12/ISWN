@@ -26,23 +26,135 @@ const formatearFecha = (fecha) => {
   return String(fecha).slice(0, 10).split("-").reverse().join("/");
 };
 
+function asegurarEspacio(doc, alto) {
+  if (doc.y + alto > doc.page.height - doc.page.margins.bottom) {
+    doc.addPage();
+  }
+}
+
+function dibujarEncabezado(doc) {
+  doc.save();
+  doc.rect(0, 0, doc.page.width, 96).fill(COLORES.terracota);
+  doc.restore();
+
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(18)
+    .fillColor("#FFFFFF")
+    .text(NOMBRE_REFUGIO, doc.page.margins.left, 29);
+  doc
+    .font("Helvetica")
+    .fontSize(10)
+    .fillColor("#FFFFFF")
+    .text("Cuidado y adopción responsable", doc.page.margins.left, 57);
+  doc.y = 119;
+}
+
 function seccion(doc, titulo) {
-  doc.moveDown(0.5);
-  doc.fillColor("#000000").font("Helvetica-Bold").fontSize(12).text(titulo);
+  doc.font("Helvetica-Bold").fontSize(11).fillColor(COLORES.terracota);
+  doc.moveDown(0.7);
+  asegurarEspacio(doc, 28);
+  doc.text(titulo);
 
   const y = doc.y + 2;
   doc
     .moveTo(doc.page.margins.left, y)
     .lineTo(doc.page.width - doc.page.margins.right, y)
-    .strokeColor("#cccccc")
+    .strokeColor(COLORES.borde)
     .lineWidth(0.5)
     .stroke();
-  doc.y = y + 8;
+  doc.y = y + 10;
 }
 
-function linea(doc, etiqueta, valor) {
-  doc.font("Helvetica-Bold").fontSize(10).fillColor("#000000").text(`${etiqueta}: `, { continued: true });
-  doc.font("Helvetica").text(limpiar(valor) || "—");
+function linea(doc, etiqueta, valor, indice) {
+  const x = doc.page.margins.left;
+  const ancho = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const anchoEtiqueta = 145;
+  const anchoValor = ancho - anchoEtiqueta - 24;
+  const textoValor = limpiar(valor) || "—";
+
+  doc.font("Helvetica-Bold").fontSize(9);
+  const altoEtiqueta = doc.heightOfString(etiqueta, { width: anchoEtiqueta - 12 });
+  doc.font("Helvetica").fontSize(10);
+  const altoValor = doc.heightOfString(textoValor, { width: anchoValor });
+  const alto = Math.max(altoEtiqueta, altoValor, 12) + 12;
+
+  asegurarEspacio(doc, alto);
+  const y = doc.y;
+  if (indice % 2 === 0) {
+    doc.save();
+    doc.roundedRect(x, y, ancho, alto, 3).fill(COLORES.fila);
+    doc.restore();
+  }
+
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(9)
+    .fillColor(COLORES.textoSecundario)
+    .text(etiqueta, x + 12, y + 6, { width: anchoEtiqueta - 12 });
+  doc
+    .font("Helvetica")
+    .fontSize(10)
+    .fillColor(COLORES.valor)
+    .text(textoValor, x + anchoEtiqueta, y + 6, { width: anchoValor });
+  doc.y = y + alto + 3;
+}
+
+function eventoLinea(doc, evento, incluirNotas, indice) {
+  const x = doc.page.margins.left;
+  const ancho = doc.page.width - doc.page.margins.left - doc.page.margins.right;
+  const anchoTexto = ancho - 24;
+  const titulo = `${formatearFecha(evento.historialMascota_fecha)} · ${limpiar(evento.historialMascota_tipoEvento)}`;
+  const descripcion = incluirNotas ? limpiar(evento.historialMascota_descripcion) : "";
+  const autor = incluirNotas && evento.historialAdopcion_registradoPorUsuario
+    ? `Registrado por ${limpiar(evento.historialAdopcion_registradoPorUsuario.usuarioNombre)} (${evento.historialAdopcion_registradoPorUsuario.rol})`
+    : "";
+
+  doc.font("Helvetica-Bold").fontSize(10);
+  const altoTitulo = doc.heightOfString(titulo, { width: anchoTexto });
+  let altoDescripcion = 0;
+  if (descripcion) {
+    doc.font("Helvetica").fontSize(10);
+    altoDescripcion = doc.heightOfString(descripcion, { width: anchoTexto });
+  }
+  let altoAutor = 0;
+  if (autor) {
+    doc.font("Helvetica-Oblique").fontSize(9);
+    altoAutor = doc.heightOfString(autor, { width: anchoTexto });
+  }
+  const alto = altoTitulo + altoDescripcion + altoAutor + 18;
+
+  asegurarEspacio(doc, alto);
+  const y = doc.y;
+  if (indice % 2 === 0) {
+    doc.save();
+    doc.roundedRect(x, y, ancho, alto, 3).fill(COLORES.fila);
+    doc.restore();
+  }
+
+  let textoY = y + 7;
+  doc
+    .font("Helvetica-Bold")
+    .fontSize(10)
+    .fillColor(COLORES.terracota)
+    .text(titulo, x + 12, textoY, { width: anchoTexto });
+  textoY += altoTitulo + 3;
+  if (descripcion) {
+    doc
+      .font("Helvetica")
+      .fontSize(10)
+      .fillColor(COLORES.valor)
+      .text(descripcion, x + 12, textoY, { width: anchoTexto });
+    textoY += altoDescripcion + 3;
+  }
+  if (autor) {
+    doc
+      .font("Helvetica-Oblique")
+      .fontSize(9)
+      .fillColor(COLORES.textoSecundario)
+      .text(autor, x + 12, textoY, { width: anchoTexto });
+  }
+  doc.y = y + alto + 3;
 }
 
 function construirPdf({ solicitud, eventos, incluirNotas }) {
@@ -56,73 +168,64 @@ function construirPdf({ solicitud, eventos, incluirNotas }) {
     const mascota = solicitud.solicitudAdopcion_mascotaAdoptada;
     const adoptante = solicitud.solicitudAdopcion_usuarioAdoptante;
 
-    doc.font("Helvetica-Bold").fontSize(18).fillColor("#000000").text(NOMBRE_REFUGIO);
-    doc.font("Helvetica").fontSize(10).fillColor("#666666").text("Cuidado y adopción responsable");
-    doc.moveDown(1.5);
+    dibujarEncabezado(doc);
 
+    const ancho = doc.page.width - doc.page.margins.left - doc.page.margins.right;
     doc
       .font("Helvetica-Bold")
       .fontSize(16)
-      .fillColor("#000000")
-      .text(incluirNotas ? "Informe del proceso de adopción" : "Comprobante de adopción");
+      .fillColor(COLORES.texto)
+      .text(incluirNotas ? "Informe del proceso de adopción" : "Comprobante de adopción", {
+        width: ancho - 100,
+      });
     doc
       .font("Helvetica")
       .fontSize(10)
-      .fillColor("#666666")
+      .fillColor(COLORES.textoSecundario)
       .text(`Solicitud #${solicitud.solicitudAdopcion_id}`);
 
+    const estado = String(solicitud.solicitudAadopcion_estado || "Adoptada").toUpperCase();
+    const xEstado = doc.page.width - doc.page.margins.right - 82;
+    doc.save();
+    doc.roundedRect(xEstado, 119, 82, 22, 6).fill(COLORES.estadoFondo);
+    doc.restore();
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(9)
+      .fillColor(COLORES.estadoTexto)
+      .text(estado, xEstado, 126, { width: 82, align: "center" });
+
+    doc.moveDown(0.5);
+    let indiceFila = 0;
     seccion(doc, "Mascota");
-    linea(doc, "Nombre", mascota?.mascota_nombreCompleto);
-    linea(doc, "Especie", mascota?.mascota_especie);
-    linea(doc, "Sexo", mascota?.mascota_sexo);
+    linea(doc, "Nombre", mascota?.mascota_nombreCompleto, indiceFila++);
+    linea(doc, "Especie", mascota?.mascota_especie, indiceFila++);
+    linea(doc, "Sexo", mascota?.mascota_sexo, indiceFila++);
 
     seccion(doc, "Adoptante");
-    linea(doc, "Nombre", adoptante?.usuarioNombre);
-    linea(doc, "Correo", solicitud.solicitudAdopcion_correo);
-    linea(doc, "Teléfono", solicitud.solicitudAdopcion_telefono);
+    linea(doc, "Nombre", adoptante?.usuarioNombre, indiceFila++);
+    linea(doc, "Correo", solicitud.solicitudAdopcion_correo, indiceFila++);
+    linea(doc, "Teléfono", solicitud.solicitudAdopcion_telefono, indiceFila++);
 
     seccion(doc, "Proceso");
-    linea(doc, "Fecha de la solicitud", formatearFecha(solicitud.solicitudAadopcion_fechaSolicitud));
-    linea(doc, "Adopción finalizada el", formatearFecha(solicitud.updatedAt));
+    linea(doc, "Fecha de la solicitud", formatearFecha(solicitud.solicitudAadopcion_fechaSolicitud), indiceFila++);
+    linea(doc, "Adopción finalizada el", formatearFecha(solicitud.updatedAt), indiceFila++);
 
     seccion(doc, "Línea de tiempo");
     if (eventos.length === 0) {
-      doc.font("Helvetica").fontSize(10).fillColor("#000000").text("No hay eventos registrados.");
+      doc.font("Helvetica").fontSize(10).fillColor(COLORES.textoSecundario).text("No hay eventos registrados.");
     }
 
-    eventos.forEach((evento) => {
-      doc
-        .font("Helvetica-Bold")
-        .fontSize(10)
-        .fillColor("#000000")
-        .text(`${formatearFecha(evento.historialMascota_fecha)} · ${limpiar(evento.historialMascota_tipoEvento)}`);
-
+    eventos.forEach((evento, indice) => {
       // las notas internas y el autor solo van en la versión para el personal
-      if (incluirNotas) {
-        if (evento.historialMascota_descripcion) {
-          doc
-            .font("Helvetica")
-            .fontSize(10)
-            .fillColor("#333333")
-            .text(limpiar(evento.historialMascota_descripcion), { indent: 12 });
-        }
-        const autor = evento.historialAdopcion_registradoPorUsuario;
-        if (autor) {
-          doc
-            .font("Helvetica-Oblique")
-            .fontSize(9)
-            .fillColor("#666666")
-            .text(`Registrado por ${limpiar(autor.usuarioNombre)} (${autor.rol})`, { indent: 12 });
-        }
-      }
-      doc.moveDown(0.6);
+      eventoLinea(doc, evento, incluirNotas, indice);
     });
 
     doc.moveDown();
     doc
       .font("Helvetica")
       .fontSize(8)
-      .fillColor("#888888")
+      .fillColor(COLORES.textoSecundario)
       .text(`Documento generado el ${new Date().toLocaleDateString("es-CL")}.`);
 
     doc.end();
