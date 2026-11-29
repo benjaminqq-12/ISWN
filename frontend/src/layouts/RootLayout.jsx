@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { iniciarSesion, registrarUsuario } from "../services/usuario.service";
+import { PawPrint } from "lucide-react";
 import LoginModal from "../components/LoginModal";
 import RegistroModal from "../components/registroModal";
 
@@ -202,11 +203,13 @@ export default function RootLayout() {
       <header className="navbar">
         <div className="container navbar-content">
           <div className="nav-brand">
-            <div className="nav-logo">H</div>
+            <div className="nav-logo">
+              <PawPrint size={20} />
+            </div>
 
             <div>
               <div className="nav-title">
-                Hogar de Mascotas
+                Huellas sin Hogar
               </div>
 
               <div className="nav-subtitle">

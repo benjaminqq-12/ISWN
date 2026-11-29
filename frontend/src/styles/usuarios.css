@@ -1,64 +1,70 @@
-.usr-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+@reference "./index.css";
 
-.usr-mensaje {
-  margin: 0.75rem 0 0;
-  font-size: 0.9rem;
-  color: #1a7f4b;
-}
-
-.usr-rol-admin { background: #ede7f6; color: #5e35b1; }
-.usr-rol-voluntario { background: #e3f0ff; color: #1b5fb4; }
-.usr-rol-usuario { background: #eeeeee; color: #555555; }
-
-.modal-content.usuario-modal {
-  max-width: 480px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.usuario-modal label {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.usuario-modal input,
-.usuario-modal select {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font: inherit;
-  box-sizing: border-box;
-}
-
-.usuario-ayuda {
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.usuario-aviso {
-  margin: 0;
-  font-size: 0.8rem;
-  color: #b3261e;
-}
-
-.usuario-modal .modal-actions button {
-  padding: 6px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  background: white;
-  cursor: pointer;
-}
-
-.usuario-modal .modal-actions button[type="submit"] {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+@layer components {
+  .usuarios-pagina { @apply min-h-screen bg-canvas px-4 py-8 text-ink sm:px-6 lg:px-8; }
+  .usuarios-contenedor { @apply mx-auto max-w-6xl space-y-6; }
+  .usuarios-encabezado { @apply flex flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-card sm:flex-row sm:items-center sm:justify-between; }
+  .usuarios-insignia { @apply mb-2 inline-flex items-center gap-1.5 rounded-full bg-peach px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand; }
+  .usuarios-insignia svg { @apply size-3.5; }
+  .usuarios-titulo { @apply text-2xl font-bold text-ink sm:text-3xl; }
+  .usuarios-subtitulo { @apply mt-1 text-sm text-muted; }
+  .usuarios-btn-nuevo { @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover; }
+  .usuarios-btn-nuevo svg { @apply size-4; }
+  .usuarios-alerta-exito { @apply flex items-center justify-between gap-3 rounded-xl border border-[#C5DBD2] bg-sage px-4 py-3 text-sm font-medium text-forest-hover; }
+  .usuarios-alerta-texto { @apply flex items-center gap-2; }
+  .usuarios-alerta-texto svg { @apply size-4 shrink-0; }
+  .usuarios-alerta-cerrar { @apply cursor-pointer text-forest-hover hover:opacity-75; }
+  .usuarios-alerta-cerrar svg { @apply size-4; }
+  .usuarios-resumen-grid { @apply grid grid-cols-2 gap-4 lg:grid-cols-4; }
+  .usuarios-resumen-tarjeta { @apply rounded-2xl border border-line bg-white p-4 shadow-card; }
+  .usuarios-resumen-etiqueta { @apply text-xs font-medium uppercase tracking-wide text-muted; }
+  .usuarios-resumen-valor { @apply mt-1 text-2xl font-bold text-ink; }
+  .usuarios-resumen-valor--activas { @apply text-forest; }
+  .usuarios-resumen-valor--equipo { @apply text-brand; }
+  .usuarios-filtros-barra { @apply flex flex-col gap-4 rounded-2xl border border-line bg-white p-4 shadow-card md:flex-row md:items-center md:justify-between; }
+  .usuarios-buscador { @apply relative max-w-md flex-1; }
+  .usuarios-buscador-icono { @apply pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted; }
+  .usuarios-buscador-input { @apply w-full rounded-xl border border-line bg-canvas py-2 pr-4 pl-10 text-sm text-ink placeholder-[#8A807A] focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none; }
+  .usuarios-filtros-roles { @apply flex flex-wrap items-center gap-2; }
+  .usuarios-filtro-chip { @apply cursor-pointer rounded-full border border-line bg-canvas px-3.5 py-1.5 text-xs font-semibold text-[#5C534E] transition-colors hover:bg-peach hover:text-brand; }
+  .usuarios-filtro-chip--activo { @apply border-brand bg-brand text-white hover:bg-brand-hover hover:text-white; }
+  .usuarios-cargando { @apply rounded-2xl border border-line bg-white p-12 text-center shadow-card; }
+  .usuarios-spinner { @apply mx-auto mb-3 size-8 animate-spin rounded-full border-4 border-peach border-t-brand; }
+  .usuarios-cargando p { @apply text-sm text-muted; }
+  .usuarios-error { @apply rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-6 text-sm font-medium text-[#991B1B]; }
+  .usuarios-tabla-tarjeta { @apply overflow-hidden rounded-2xl border border-line bg-white shadow-card; }
+  .usuarios-tabla-scroll { @apply overflow-x-auto; }
+  .usuarios-tabla { @apply w-full border-collapse text-left; }
+  .usuarios-tabla thead tr { @apply border-b border-line bg-canvas text-xs font-semibold uppercase tracking-wider text-muted; }
+  .usuarios-tabla th, .usuarios-tabla td { @apply px-5 py-3.5; }
+  .usuarios-tabla tbody { @apply divide-y divide-[#EFE9E2] text-sm; }
+  .usuarios-tabla tbody tr { @apply transition-colors hover:bg-canvas/70; }
+  .usuarios-tabla-vacio { @apply px-5 py-10 text-center text-muted; }
+  .usuarios-celda-nombre { @apply flex items-center gap-3; }
+  .usuarios-avatar { @apply flex size-9 shrink-0 items-center justify-center rounded-full bg-peach text-sm font-bold text-brand; }
+  .usuarios-nombre { @apply font-semibold text-ink; }
+  .usuarios-rut { @apply font-mono text-xs text-[#5C534E]; }
+  .usuarios-email { @apply text-[#5C534E]; }
+  .usuarios-badge { @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold; }
+  .usuarios-badge svg { @apply size-3.5; }
+  .usuarios-rol-admin { @apply border-[#F4CBB6] bg-peach text-brand; }
+  .usuarios-rol-voluntario { @apply border-[#C5DBD2] bg-sage text-forest-hover; }
+  .usuarios-rol-veterinario { @apply border-[#C7D2FE] bg-[#EEF2FF] text-[#3730A3]; }
+  .usuarios-rol-usuario { @apply border-line bg-[#F5F2EE] text-[#5C534E]; }
+  .usuarios-estado-activa { @apply border-[#C5DBD2] bg-sage text-forest-hover; }
+  .usuarios-estado-inactiva { @apply border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]; }
+  .usuarios-paginacion { @apply flex flex-col gap-3 border-t border-line bg-canvas px-5 py-3.5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between; }
+  .usuarios-paginacion-tamano { @apply flex items-center gap-2; }
+  .usuarios-paginacion-select { @apply rounded-lg border border-line bg-white px-2 py-1 font-medium text-ink focus:border-brand focus:outline-none; }
+  .usuarios-paginacion-controles { @apply flex items-center gap-3; }
+  .usuarios-paginacion-botones { @apply flex items-center gap-1; }
+  .usuarios-paginacion-btn { @apply cursor-pointer rounded-lg border border-line bg-white p-1.5 text-ink hover:bg-peach disabled:cursor-not-allowed disabled:opacity-40; }
+  .usuarios-paginacion-btn svg { @apply size-4; }
+  .modal-content.usuario-modal { @apply max-h-[90vh] max-w-[480px] overflow-y-auto; }
+  .usuario-modal label { @apply text-sm font-semibold; }
+  .usuario-modal input, .usuario-modal select { @apply box-border w-full rounded-lg border border-line p-2 font-sans; }
+  .usuario-ayuda { @apply m-0 text-xs text-muted; }
+  .usuario-aviso { @apply m-0 text-xs text-[#b3261e]; }
+  .usuario-modal .modal-actions button { @apply cursor-pointer rounded-lg border border-line bg-white px-3.5 py-1.5; }
+  .usuario-modal .modal-actions button[type="submit"] { @apply border-brand bg-brand text-white; }
 }

@@ -46,7 +46,7 @@ const generarBufferBoletaPdf = ({ donacion, nombreDonante, rutDonante, destinata
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
-    doc.text("HOGAR DE MASCOTAS", 18, 16);
+    doc.text("HUELLAS SIN HOGAR", 18, 16);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
     doc.text("Comprobante oficial de aporte y donación", 18, 24);
@@ -138,7 +138,7 @@ export const enviarCorreoBoletaDonacion = async (donacion) => {
         await transporter.sendMail({
             from: process.env.SMTP_FROM || process.env.SMTP_USER,
             to: destinatario,
-            subject: `Comprobante de donación #${donacion.donacionId} - Hogar de Mascotas`,
+            subject: `Comprobante de donación #${donacion.donacionId} - Huellas sin Hogar`,
             html: `
                 <div style="font-family: Arial, sans-serif; color: #352E2A; max-width: 600px;">
                     <h2 style="color: #C65A34;">¡Tu donación fue verificada!</h2>

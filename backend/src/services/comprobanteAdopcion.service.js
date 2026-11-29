@@ -5,7 +5,7 @@ import SolicitudAdopcionSchema from "../entity/solicitudAdopcion.entity.js";
 import HistorialMascotaSchema from "../entity/historialMascota.entity.js";
 import { ESTADOS_SOLICITUD, ROLES_AUTORIZADORES } from "../config/estadosSolicitud.js";
 
-const NOMBRE_REFUGIO = "Hogar de Mascotas";
+const NOMBRE_REFUGIO = "Huellas sin Hogar";
 const COLORES = {
   terracota: "#C65A34",
   texto: "#352E2A",
