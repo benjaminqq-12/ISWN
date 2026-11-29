@@ -39,8 +39,8 @@ export default function MascotaFormulario({
     mascotaEnEdicion?.mascota_edadUnidad ?? "anios"
   );
   const limitesEdad = {
-    dias: { min: 0, max: 365 },
-    semanas: { min: 1, max: 52 },
+    dias: { min: 0, max: 29 },
+    semanas: { min: 1, max: 3 },
     meses: { min: 1, max: 11 },
     anios: { min: 0, max: 120 },
   };

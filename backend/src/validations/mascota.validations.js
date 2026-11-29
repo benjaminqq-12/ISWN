@@ -49,11 +49,11 @@ export const mascotaBodyValidation = Joi.object({
       switch: [
         {
           is: "dias",
-          then: Joi.number().max(365),
+          then: Joi.number().max(29),
         },
         {
           is: "semanas",
-          then: Joi.number().min(1).max(52),
+          then: Joi.number().min(1).max(3),
         },
         {
           is: "meses",
