@@ -2,7 +2,7 @@ import { useState } from 'react';
 import '../styles/mascotas.css';
 import { Link, useOutletContext } from 'react-router-dom';
 import SolicitudAdopcionForm from './SolicitudAdopcionForm';
-
+import { formatearEdadMascota } from '../services/mascota.service.js';
 
 const DEFAULT_PLACEHOLDER = '/placeholder-mascota.svg';
 
@@ -67,7 +67,7 @@ const MascotaCard = ({ mascota, puedeGestionar = false, onEditar, onEliminar, oc
           </div>
           <h3 className="mascota-card-nombre">{mascota_nombreCompleto}</h3>
           <p className="mascota-card-detalle">
-            {mascota_especie} · {mascota_edad} {mascota_edad === 1 ? "año" : "años"} · {mascota_sexo}
+            {mascota_especie} · {formatearEdadMascota(mascota)} · {mascota_sexo}
           </p>
           <span className={`mascota-card-estado ${estadoClass}`}>
             {mascota_estado}

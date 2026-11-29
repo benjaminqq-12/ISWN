@@ -838,3 +838,25 @@
     flex-wrap: wrap;
   }
 }
+
+/* Edad con cantidad y unidad */
+.mascota-form-edad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.mascota-edad-controles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.mascota-edad-controles input,
+.mascota-edad-controles select {
+  min-width: 0;
+}

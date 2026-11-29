@@ -40,19 +40,44 @@ export const mascotaBodyValidation = Joi.object({
       "any.required": "La especie es obligatoria.",
     }),
 
+  
   mascota_edad: Joi.number()
     .integer()
     .min(0)
-    .max(2147483647)
     .strict()
+    .when("mascota_edadUnidad", {
+      switch: [
+        {
+          is: "dias",
+          then: Joi.number().max(365),
+        },
+        {
+          is: "semanas",
+          then: Joi.number().min(1).max(52),
+        },
+        {
+          is: "meses",
+          then: Joi.number().min(1).max(11),
+        },
+      ],
+      otherwise: Joi.number().max(120),
+    })
     .required()
     .messages({
       "number.base": "La edad debe ser un número.",
       "number.integer": "La edad debe ser un número entero.",
-      "number.min": "La edad no puede ser negativa.",
-      "number.max": "La edad excede el valor permitido.",
+      "number.min": "La edad no puede ser inferior al mínimo permitido.",
+      "number.max": "La edad supera el límite permitido para la unidad seleccionada.",
       "any.required": "La edad de la mascota es obligatoria.",
     }),
+
+  mascota_edadUnidad: Joi.string()
+    .valid("dias", "semanas", "meses", "anios")
+    .optional()
+    .messages({
+      "any.only": "Selecciona una unidad de edad válida.",
+    }),
+
 
   mascota_peso: Joi.number()
     .greater(0)
@@ -155,6 +180,7 @@ export const mascotaUpdateValidation = mascotaBodyValidation
       "mascota_nombreCompleto",
       "mascota_especie",
       "mascota_edad",
+      "mascota_edadUnidad",
       "mascota_peso",
       "mascota_sexo",
       "mascota_viaIngreso",
@@ -165,6 +191,7 @@ export const mascotaUpdateValidation = mascotaBodyValidation
     (campo) => campo.optional()
   )
   .min(1)
+  .and("mascota_edad", "mascota_edadUnidad")
   .messages({
     "object.min": "Debes enviar al menos un campo para actualizar.",
   });
