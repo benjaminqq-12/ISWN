@@ -1,2 +1,0 @@
-# ISWN
-avanzando trabajo 
