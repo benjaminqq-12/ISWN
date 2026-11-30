@@ -64,7 +64,7 @@ const FILTROS = [
   { id: "reunionInicial", label: "Reunión inicial", estado: "Reunión inicial" },
   { id: "visitaEntrevista", label: "Visita/entrevista", estado: "Visita/entrevista" },
   { id: "seguimiento", label: "Seguimiento post-adopción", estado: "Seguimiento post-adopción" },
-  { id: "adoptada", label: "Adoptada", estado: "Adoptada" },
+  { id: "adoptada", label: "Completada", estado: "Adoptada" },
   { id: "cancelada", label: "Cancelada", estado: "Cancelada" },
 ];
 

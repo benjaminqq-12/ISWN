@@ -16,7 +16,7 @@ const BANNERS_POR_CATEGORIA = {
     salud: crearBannerSvg('Salud', 'Jornada veterinaria y cuidado', '#EAF3EE', '#486C5D', '🩺'),
     taller: crearBannerSvg('Taller', 'Aprendizaje comunitario', '#F4EFEA', '#8B5A2B', '📘'),
     feria: crearBannerSvg('Feria', 'Encuentro solidario del refugio', '#FFF3E0', '#B54825', '🎪'),
-    default: crearBannerSvg('Evento', 'Hogar de Mascotas', '#FAF7F2', '#C65A34', '🐶'),
+    default: crearBannerSvg('Evento', 'Huellas sin Hogar', '#FAF7F2', '#C65A34', '🐶'),
 };
 
 export const obtenerImagenEvento = (evento) => {
